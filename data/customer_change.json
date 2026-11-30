@@ -1,0 +1,4 @@
+[
+  {"customer_id": 3, "segment": "enterprise", "changed_at": "2026-11-01"},
+  {"customer_id": 4, "name": "Dina", "segment": "smb", "changed_at": "2026-11-02"}
+]

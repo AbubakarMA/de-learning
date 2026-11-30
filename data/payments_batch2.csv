@@ -1,0 +1,5 @@
+payment_id,customer_id,paid_on,amount_usd,status
+9,1,2026-10-02,80,settled
+10,3,2026-10-05,150,settled
+11,4,2026-10-07,60,settled
+12,2,2026-10-09,45,refunded
