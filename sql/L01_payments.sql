@@ -12,8 +12,8 @@ USE SCHEMA de_learning.raw;
 
 CREATE OR REPLACE TABLE customers (
     customer_id INT,
-    name VARCHAR(),
-    segment VARCHAR()
+    name VARCHAR,
+    segment VARCHAR
 )
 
 INSERT INTO customers VALUES
