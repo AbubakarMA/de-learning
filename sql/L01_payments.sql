@@ -1,7 +1,7 @@
 SELECT 'hello, I am a data engineer';
 
 ALTER WAREHOUSE compute_wh SET
-    WAREHOUSE_SIZE = "XSMALL"
+    WAREHOUSE_SIZE = 'XSMALL'
     AUTO_SUSPEND = 60;
 
 
