@@ -2,8 +2,8 @@ USE SCHEMA de_learning.raw;
 
 CREATE OR REPLACE TABLE customers_v2 (
     customer_id INT,
-    name VARCHAR(),
-    segment VARCHAR(),
+    name VARCHAR,
+    segment VARCHAR,
     valid_from DATE,
     valid_to DATE
 );
