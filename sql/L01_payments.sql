@@ -14,7 +14,7 @@ CREATE OR REPLACE TABLE customers (
     customer_id INT,
     name VARCHAR,
     segment VARCHAR
-)
+);
 
 INSERT INTO customers VALUES
     (1, 'Asha', 'retail'),
