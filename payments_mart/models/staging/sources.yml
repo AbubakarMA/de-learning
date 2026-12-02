@@ -1,0 +1,9 @@
+version: 2
+sources:
+  - name: raw
+    database: DE_LEARNING
+    schema: RAW
+    tables:
+      - name: payments_landing
+      - name: customer_changes_landing
+      - name: customers_v2
