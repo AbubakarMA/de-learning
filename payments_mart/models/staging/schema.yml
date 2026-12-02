@@ -6,3 +6,13 @@ models:
         tests:
           - unique
           - not_null
+      - name: status
+        tests:
+          - accepted_values:
+              values: ["settled", "refunded", "failed"]
+  - name: revenue_by_segment
+    columns:
+      - name: segment
+        tests:
+          - accepted_values:
+              values: ["retail", "smb", "enterprise", "unknown"]
