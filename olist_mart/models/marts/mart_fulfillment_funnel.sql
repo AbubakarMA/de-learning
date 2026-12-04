@@ -1,17 +1,24 @@
 {{ config(materialized='table') }}
 
 -- Gold mart: one row per delivered order, with lifecycle durations in days.
-select
-    order_id,
-    customer_id,
-    purchased_at,
-    delivered_customer_at,
-    estimated_delivery_at,
-    datediff('day', purchased_at, approved_at)                   as days_purchase_to_approval,
-    datediff('day', approved_at, delivered_carrier_at)           as days_approval_to_carrier,
-    datediff('day', delivered_carrier_at, delivered_customer_at) as days_carrier_to_customer,
-    datediff('day', purchased_at, delivered_customer_at)         as days_purchase_to_delivery,
-    datediff('day', estimated_delivery_at::date, delivered_customer_at::date) as days_vs_estimate,
-    (delivered_customer_at::date > estimated_delivery_at::date)  as is_late
-from {{ ref('stg_orders') }}
-where status = 'delivered'
+with durations as (
+    select
+        order_id,
+        customer_id,
+        purchased_at,
+        delivered_customer_at,
+        estimated_delivery_at,
+        datediff('day', purchased_at, approved_at)                   as days_purchase_to_approval,
+        datediff('day', approved_at, delivered_carrier_at)           as days_approval_to_carrier,
+        datediff('day', delivered_carrier_at, delivered_customer_at) as days_carrier_to_customer,
+        datediff('day', purchased_at, delivered_customer_at)         as days_purchase_to_delivery,
+        datediff('day', estimated_delivery_at::date, delivered_customer_at::date) as days_vs_estimate,
+        (delivered_customer_at::date > estimated_delivery_at::date)  as is_late
+    from {{ ref('stg_orders') }}
+    where status = 'delivered'
+)
+select *,
+       (days_purchase_to_approval < 0
+        or days_approval_to_carrier < 0
+        or days_carrier_to_customer < 0) as has_time_travel
+from durations
