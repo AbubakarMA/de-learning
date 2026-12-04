@@ -26,3 +26,27 @@ models:
         description: "Two-letter Brazilian state code (e.g., SP, RJ)."
         tests:
           - not_null
+
+  - name: stg_orders
+    description: "Typed orders with lifecycle timestamps."
+    columns:
+      - name: order_id
+        description: "Primary key of the order."
+        tests:
+          - unique
+          - not_null
+      - name: customer_id
+        description: "The customer who placed the order."
+        tests:
+          - not_null
+      - name: status
+        description: "Order lifecycle status. Locked vocabulary of 8 values."
+        tests:
+          - accepted_values:
+              arguments:
+                values: ['delivered', 'shipped', 'canceled', 'unavailable',
+                         'invoiced', 'processing', 'created', 'approved']
+      - name: purchased_at
+        description: "When the order was placed. Every order has one."
+        tests:
+          - not_null
