@@ -112,6 +112,10 @@ models:
         tests:
           - unique
           - not_null
+      - name: category_english
+        description: "The translated category name."
+        tests:
+          - not_null
 
   - name: stg_customers
     description: "Order-scoped customer identities with typed geography. customer_unique_id is the person across orders."
