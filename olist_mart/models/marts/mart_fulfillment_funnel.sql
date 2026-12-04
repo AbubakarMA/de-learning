@@ -6,6 +6,8 @@ with durations as (
         order_id,
         customer_id,
         purchased_at,
+        approved_at,
+        delivered_carrier_at,
         delivered_customer_at,
         estimated_delivery_at,
         datediff('day', purchased_at, approved_at)                   as days_purchase_to_approval,
@@ -18,7 +20,10 @@ with durations as (
     where status = 'delivered'
 )
 select *,
-       (days_purchase_to_approval < 0
-        or days_approval_to_carrier < 0
-        or days_carrier_to_customer < 0) as has_time_travel
+       coalesce(days_purchase_to_approval < 0
+                or days_approval_to_carrier < 0
+                or days_carrier_to_customer < 0, false) as has_time_travel,
+       (approved_at is null
+        or delivered_carrier_at is null
+        or delivered_customer_at is null)              as has_missing_stage
 from durations

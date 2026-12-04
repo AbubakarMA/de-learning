@@ -44,8 +44,17 @@ models:
         tests:
           - accepted_values:
               arguments:
-                values: ['delivered', 'shipped', 'canceled', 'unavailable',
-                         'invoiced', 'processing', 'created', 'approved']
+                values:
+                  [
+                    "delivered",
+                    "shipped",
+                    "canceled",
+                    "unavailable",
+                    "invoiced",
+                    "processing",
+                    "created",
+                    "approved",
+                  ]
       - name: purchased_at
         description: "When the order was placed. Every order has one."
         tests:
@@ -85,4 +94,21 @@ models:
         description: "Primary key of the product."
         tests:
           - unique
+          - not_null
+
+  - name: stg_customers
+    description: "Order-scoped customer identities with typed geography. customer_unique_id is the person across orders."
+    columns:
+      - name: customer_id
+        description: "Identity attached to one order. Primary key here."
+        tests:
+          - unique
+          - not_null
+      - name: customer_unique_id
+        description: "The human across orders. Key for lifetime-value and repeat-rate metrics."
+        tests:
+          - not_null
+      - name: state
+        description: "Two-letter Brazilian state code."
+        tests:
           - not_null

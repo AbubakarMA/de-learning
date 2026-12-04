@@ -10,3 +10,4 @@ sources:
       - name: orders_landing
       - name: order_items_landing
       - name: products_landing
+      - name: customers_landing
