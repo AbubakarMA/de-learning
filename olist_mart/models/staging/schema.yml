@@ -78,3 +78,11 @@ models:
         description: "Shipping cost for this item."
         tests:
           - not_null
+  - name: stg_products
+    description: "Typed products with English category. 610 products legitimately lack a category (NULL, not deleted)."
+    columns:
+      - name: product_id
+        description: "Primary key of the product."
+        tests:
+          - unique
+          - not_null

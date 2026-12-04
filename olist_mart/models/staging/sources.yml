@@ -9,3 +9,4 @@ sources:
       - name: category_translation_landing
       - name: orders_landing
       - name: order_items_landing
+      - name: products_landing
