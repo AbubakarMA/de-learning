@@ -1,0 +1,9 @@
+version: 2
+
+sources:
+  - name: olist_raw
+    database: DE_LEARNING
+    schema: OL
+    tables:
+      - name: sellers_landing
+      - name: category_translation_landing
