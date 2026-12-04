@@ -1,0 +1,11 @@
+version: 2
+
+models:
+  - name: mart_fulfillment_funnel
+    description: "One row per delivered order with lifecycle durations in days."
+    columns:
+      - name: order_id
+        description: "Primary key: the delivered order."
+        tests:
+          - unique
+          - not_null
