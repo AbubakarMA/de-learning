@@ -1,0 +1,28 @@
+version: 2
+
+models:
+  - name: stg_category_translation
+    description: "Dictionary translating Portuguese product categories to English."
+    columns:
+      - name: category_portuguese
+        description: "The original Brazilian category name. Must be unique."
+        tests:
+          - unique
+          - not_null
+      - name: category_english
+        description: "The translated category name."
+        tests:
+          - not_null
+
+  - name: stg_sellers
+    description: "Typed and deduplicated Olist sellers."
+    columns:
+      - name: seller_id
+        description: "Primary key of the seller."
+        tests:
+          - unique
+          - not_null
+      - name: state
+        description: "Two-letter Brazilian state code (e.g., SP, RJ)."
+        tests:
+          - not_null
