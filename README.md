@@ -1,80 +1,68 @@
-# \# de-learning — Data Engineering Portfolio
+# de-learning — Data Engineering Portfolio
 
-# 
+**Abubakar Mamudu Alutiba** — data analyst (M&E, payments reconciliation, QA)
+building end-to-end data pipelines.
+`Snowflake · dbt · AWS S3 · Git/GitHub · GitHub Actions · SQL · Python`
 
-# \*\*Abubakar Muhammad Alutiba\*\* — data analyst (M\&E, QA automation) transitioning to data engineering.
+Two complete pipelines, each **designed before it was built**, each guarded by
+tests that fail loudly. Design docs in `docs/`, hand-built SQL history in `sql/`.
+No secrets in code.
 
-# Stack: Snowflake · dbt · AWS S3 · Git/GitHub · SQL · Python.
+---
 
-# 
+## Project 1 — payments_mart (payments processor, synthetic)
 
-# Two end-to-end pipelines, each designed before it was built, each tested against
+Medallion: append-only bronze → typed silver + quarantine → **SCD2 customer
+dimension** (half-open validity windows) → gold revenue mart.
 
-# its own invariants. Design docs live in `docs/`; hand-built SQL history in `sql/`.
+- **7 tests**, incl. row conservation (bronze = silver + quarantine), dimension
+  non-overlap, and gold↔silver money reconciliation.
+- Documented decisions: grain-per-consumer, point-in-time joins, idempotent
+  delete-then-insert repairs, Unknown-bucket policy for late arrivals.
 
-# 
+## Project 2 — olist_mart (Brazilian e-commerce, real data)
 
-# \## Project 1 — payments\_mart (payments processor, synthetic)
+99,441 orders · 112,650 items · 32,951 products · 96,096 distinct people.
+**8 models, 32 tests.** Two gold marts:
 
-# Medallion pipeline: append-only bronze → typed silver with quarantine →
+- `mart_fulfillment_funnel` — 96,478 delivered orders, lifecycle durations,
+  lateness vs promised day. Built as an **incremental merge** model
+  (`loaded_at` watermark + upsert), proven with a simulated correction batch.
+- `mart_gmv_monthly` — **15,596,903.09 BRL** realized GMV per month × state ×
+  English category, reconciled to silver item money to the cent.
+- `sellers_snapshot` — **dbt snapshot** (check strategy) giving hash-based SCD2
+  history on a source that provides no update timestamp.
 
-# SCD2 customer dimension (half-open validity windows) → gold revenue mart.
+### Real source defects — found, measured, policy'd (never hidden)
 
-# \*\*7 tests\*\*, including row conservation (bronze = silver + quarantine),
+| Defect                                    | Count       | Policy                                                            |
+| ----------------------------------------- | ----------- | ----------------------------------------------------------------- |
+| Impossible stage ordering ("time travel") | 694         | flagged `has_time_travel`, retained, excluded from duration stats |
+| Missing a lifecycle timestamp             | 23          | `has_missing_stage` bucket (NULL ≠ false → `COALESCE`)            |
+| Uncategorized products                    | 610         | LEFT JOIN + `unknown`, never deleted                              |
+| CSV enclosure quotes loaded as data       | 34-byte ids | fixed at load with `FIELD_OPTIONALLY_ENCLOSED_BY`                 |
 
-# dimension non-overlap, and gold-to-silver money reconciliation.
+Grain traps handled: `customer_id` (per-order) vs `customer_unique_id` (person);
+order grain vs order-item grain; composite PK `(order_id, order_item_id)`.
 
-# Key decisions documented: grain per consumer, point-in-time joins,
+## CI/CD — the robot that guards the door
 
-# idempotent delete-then-insert repairs, Unknown-bucket policy for late arrivals.
+`.github/workflows/ci.yml` runs `dbt build` on every pull request. A broken test
+turns the check **red and blocks the merge**; the fix turns it **green**.
+Credentials are supplied via GitHub **repository secrets** — never in code.
 
-# 
+## Security note (documented attempt)
 
-# \## Project 2 — olist\_mart (Brazilian e-commerce, real data)
+A scoped IAM **storage integration** (read-only role, external-ID handshake) was
+designed to retire pasted keys. It was blocked by an org-level **Service Control
+Policy** in the managed AWS account. The full evidence trail and clean rollback
+are in `docs/storage_integration_attempt.md`. Service was restored; the lesson is
+in the repo, not swept under the rug.
 
-# 99,441 orders · 112,650 order items · 32,951 products · 96,096 distinct customers.
+## How to run
 
-# \*\*8 models, 32 tests.\*\* Two gold marts:
-
-# \- `mart\_fulfillment\_funnel`: 96,478 delivered orders, lifecycle durations,
-
-# &#x20; lateness vs the promised delivery day.
-
-# \- `mart\_gmv\_monthly`: \*\*15,596,903.09 BRL\*\* realized GMV per month × state ×
-
-# &#x20; English category, reconciled to silver item money to the cent.
-
-# 
-
-# Real source defects found and policy'd (not hidden):
-
-# \- 694 delivered orders with impossible stage ordering → flagged `has\_time\_travel`,
-
-# &#x20; retained, excluded from duration statistics.
-
-# \- 23 delivered orders missing a stage timestamp → `has\_missing\_stage` bucket
-
-# &#x20; (NULL is not false; flags use COALESCE).
-
-# \- 610 uncategorized products → LEFT JOIN + `unknown` category, never deleted.
-
-# 
-
-# Grain traps handled: `customer\_id` is per-order, `customer\_unique\_id` is the person;
-
-# order grain vs order-item grain; composite PK (order\_id, order\_item\_id).
-
-# Guards: `relationships` tests (no orphan joins), grain uniqueness, money conservation.
-
-# 
-
-# \## How to run
-
-# ```bash
-
-# source .venv/Scripts/activate        # Windows Git Bash
-
-# cd payments\_mart \&\& dbt debug \&\& dbt run \&\& dbt test
-
-# cd ../olist\_mart   \&\& dbt debug \&\& dbt run \&\& dbt test
-
+```bash
+source .venv/Scripts/activate              # Windows Git Bash
+cd payments_mart && dbt debug && dbt run && dbt test
+cd ../olist_mart   && dbt debug && dbt run --full-refresh && dbt test
+```
